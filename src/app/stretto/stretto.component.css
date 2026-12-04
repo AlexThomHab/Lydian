@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.note {
+  margin: -4px 0 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.find-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 22px;
+}
+
+progress {
+  width: 220px;
+  height: 10px;
+  accent-color: var(--accent);
+}
+
+.notice {
+  margin: 0;
+}
+
+.notice.error {
+  flex-basis: 100%;
+}
+
+/* Results */
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.results-header .order {
+  align-self: center;
+  margin-left: auto;
+}
+
+.results-header h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0;
+  color: var(--muted);
+}
+
+.results > .notice {
+  margin-top: 12px;
+}
+
+.result-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+
+.result {
+  padding: 20px 24px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+/* Rank, the entries and Play: one row, the entries taking the room. */
+.result-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.rank {
+  min-width: 1.6em;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+/* A voice named in its colour (as its notes are coloured elsewhere): the colour always means a voice. */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--voice);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--voice);
+}
+
+.entries p {
+  margin: 3px 0;
+  line-height: 1.45;
+}
+
+/* The dissonance counts, under a rule. */
+.measures {
+  margin: 16px 0 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.measures dd {
+  margin: 0;
+}
+
+.result .score-frame {
+  padding: 20px 0 12px;
+}
+
+@media (max-width: 560px) {
+  .result {
+    padding: 16px;
+  }
+}

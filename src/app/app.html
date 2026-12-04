@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="brand">
+    <!-- The name as a stretto: a second entry of it, two letters later and a step higher. -->
+    <h1 class="wordmark">
+      <span class="entry">Lydian</span>
+      <span class="entry answer" aria-hidden="true"><span class="rest">Ly</span>Lydian</span>
+    </h1>
+    <p class="tagline">A counterpoint workbench: write a subject or chords on the stave, find the imitation that works, and see what inverting it does.</p>
+  </div>
+  <nav class="tabs" aria-label="Pages">
+    <a routerLink="/stretto" routerLinkActive="selected" ariaCurrentWhenActive="page">
+      <span class="tab-name">Stretto</span>
+      <span class="tab-desc">Find where a subject can imitate itself</span>
+    </a>
+    <a routerLink="/sequences" routerLinkActive="selected" ariaCurrentWhenActive="page">
+      <span class="tab-name">Sequences</span>
+      <span class="tab-desc">Find canons that fit a chord progression</span>
+    </a>
+    <a routerLink="/invertible" routerLinkActive="selected" ariaCurrentWhenActive="page">
+      <span class="tab-name">Invertible</span>
+      <span class="tab-desc">See what a vertical shift does to each interval</span>
+    </a>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

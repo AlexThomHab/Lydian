@@ -1,0 +1,12 @@
+<app-write-bar [label]="label()"><ng-content /></app-write-bar>
+<p class="hint" [class.warning]="hint().warning" aria-live="polite">{{ hint().text }}</p>
+<div class="score-frame">
+  <app-score
+    [piece]="score()"
+    [writable]="true"
+    [noteInput]="view()"
+    [activeBar]="activeBar()"
+    (noteClick)="input.select($event)"
+    (inputClick)="input.clickAt($event.target, chords() || $event.chord)"
+  />
+</div>

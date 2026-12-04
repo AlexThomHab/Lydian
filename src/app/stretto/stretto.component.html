@@ -1,0 +1,145 @@
+<section class="panel" aria-labelledby="subject-heading">
+  <header class="step-head">
+    <h2 id="subject-heading">Write the subject</h2>
+    <div class="actions">
+      <label class="field inline">
+        <span class="field-label">Key</span>
+        <select (change)="setKey($any($event.target).value)">
+          @for (k of keys; track k.id) {
+            <option [value]="k.id" [selected]="k.id === keyId()">{{ k.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field inline">
+        <span class="field-label">Time</span>
+        <select (change)="setTime($any($event.target).value)" class="narrow">
+          @for (t of times; track t) {
+            <option [value]="t" [selected]="t === timeId()">{{ t }}</option>
+          }
+        </select>
+      </label>
+      <label class="field inline">
+        <span class="field-label">Bars</span>
+        <select (change)="setBars($any($event.target).value)" class="narrow">
+          @for (n of [1, 2, 3, 4]; track n) {
+            <option [value]="n" [selected]="n === barCount()">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <label class="field inline">
+        <span class="field-label">BPM</span>
+        <input type="number" class="bpm" aria-label="BPM" min="30" max="240" step="1" [value]="bpm()" (change)="setBpm($any($event.target).value)" />
+      </label>
+    </div>
+  </header>
+  @if (input.hasNotes()) {
+    <p class="note">Changing the key, time or bars keeps the subject: a new key moves it with the key.</p>
+  }
+  <app-stave-editor
+    [piece]="blank()"
+    label="Write the subject"
+    idleHint="Write your subject: one melody."
+    readyHint="When the subject is ready, find strettos below."
+    [activeBar]="player.barFor('subject')"
+    (play)="toggleSubject()"
+  >
+    <button type="button" [disabled]="!input.hasNotes()" (click)="toggleSubject()" title="Play the subject — Space">{{ player.label('subject', '▶ Play subject') }}</button>
+  </app-stave-editor>
+</section>
+
+<section class="panel quiet" aria-labelledby="search-heading">
+  <h2 id="search-heading">How should it be imitated?</h2>
+  <div class="settings">
+    <div class="field">
+      <span class="field-label" id="voices-label">Voices</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="voices-label">
+        @for (n of [2, 3]; track n) {
+          <button type="button" role="radio" [class.selected]="voices() === n" [attr.aria-checked]="voices() === n" (click)="setVoices($any(n))">{{ n }}</button>
+        }
+      </div>
+    </div>
+    <app-rules-settings [(rules)]="rules" />
+  </div>
+  <div class="find-row">
+    @if (searching()) {
+      <button type="button" (click)="cancel()">Cancel</button>
+      <progress max="1" [value]="progress()" aria-label="Searching"></progress>
+      <span class="status" role="status">Searching… {{ percent(progress()) }}%</span>
+    } @else {
+      <button type="button" class="primary" (click)="find()">Find {{ voices() === 3 ? 'three-voice' : 'two-voice' }} strettos</button>
+    }
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+  </div>
+</section>
+
+@if (finished(); as f) {
+  <section class="results" aria-label="Strettos found">
+    <header class="results-header">
+      <h2>Strettos</h2>
+      <p class="summary" [hidden]="!!f.search.melody">
+        {{ f.search.evaluated.toLocaleString() }} combinations tried, {{ f.search.valid.toLocaleString() }} valid, {{ f.search.distinct.toLocaleString() }} distinct
+        @if (f.search.distinct > f.search.results.length) {
+          (showing the {{ f.search.results.length }} {{ order() === 'complex' ? 'most complex' : 'most accessible' }})
+        }
+      </p>
+      @if (f.search.results.length) {
+        <div class="field inline order">
+          <span class="field-label" id="order-label">Order</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="order-label">
+            <button type="button" role="radio" [class.selected]="order() === 'accessible'" [attr.aria-checked]="order() === 'accessible'" (click)="setOrder('accessible')" title="Entries on strong beats at plain intervals first: the ones that sound best">Most accessible</button>
+            <button type="button" role="radio" [class.selected]="order() === 'complex'" [attr.aria-checked]="order() === 'complex'" (click)="setOrder('complex')" title="Close overlap, varied intervals, dissonance and independent voices first">Most complex</button>
+          </div>
+        </div>
+      }
+    </header>
+    @if (stale()) {
+      <p class="notice" role="status">The subject or settings have changed since this search — press Find strettos again to update.</p>
+    }
+    @if (f.search.melody) {
+      <p class="notice">{{ f.search.melody }} No strettos were searched for. Change the subject, or the rules under Melody.</p>
+    } @else if (!f.search.results.length) {
+      <p class="notice">
+        No valid strettos found for this subject with these rules.
+        @if (topReasons().length) {
+          The combinations failed mostly because of {{ topReasons().join(', ') }}.
+        }
+        Try {{ f.voices === 3 ? 'two voices, ' : '' }}a different subject, or more lenient rules.
+      </p>
+    }
+    <ol class="result-list">
+      @for (r of results(); track r.rank) {
+        <li class="result">
+          <div class="result-head">
+            <span class="rank">{{ r.rank }}.</span>
+            <div class="entries">
+              @for (e of r.entries; track e.voice) {
+                <p>
+                  <strong class="voice" [style.--voice]="e.colour"><span class="swatch" aria-hidden="true"></span>Voice {{ e.voice }}</strong> enters {{ e.when }}, {{ e.interval }}
+                </p>
+              }
+            </div>
+            <button type="button" (click)="toggleResult(r.rank - 1)" [attr.aria-pressed]="player.isPlaying(r.rank - 1)">{{ player.label(r.rank - 1) }}</button>
+          </div>
+          <dl class="measures">
+            <div class="counts">
+              <dt class="visually-hidden">Dissonances</dt>
+              <dd>
+                {{ r.stretto.suspensions }} suspension{{ r.stretto.suspensions === 1 ? '' : 's' }}, {{ r.stretto.passingNotes }} passing/neighbour
+                @if (r.stretto.appoggiaturas) {
+,
+                  {{ r.stretto.appoggiaturas }} appoggiatura{{ r.stretto.appoggiaturas === 1 ? '' : 's' }}
+                }
+              </dd>
+            </div>
+          </dl>
+          <div class="score-frame">
+            <app-score [piece]="r.piece" [activeBar]="player.barFor(r.rank - 1)" />
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+}
+

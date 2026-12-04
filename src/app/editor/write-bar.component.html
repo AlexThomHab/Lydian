@@ -1,0 +1,36 @@
+<div class="write-bar" role="toolbar" [attr.aria-label]="label()">
+  <button type="button" class="write-toggle" [class.on]="input.active()" [attr.aria-pressed]="input.active()" (click)="input.toggle()" [title]="input.active() ? 'Stop writing (Esc)' : 'Write notes (N)'">
+    <span aria-hidden="true">✎</span> {{ input.active() ? 'Writing…' : 'Write notes' }}
+  </button>
+  <div class="palette" role="radiogroup" aria-label="Note value">
+    @for (d of durations; track d.ticks) {
+      <button type="button" role="radio" class="tile" [class.on]="input.base() === d.ticks" [attr.aria-checked]="input.base() === d.ticks" [attr.aria-label]="d.name" [title]="d.name + ' — ' + d.key" (click)="input.setBase(d.ticks)">
+        <span class="music" aria-hidden="true">{{ d.glyph }}</span>
+      </button>
+    }
+  </div>
+  <div class="palette">
+    <button type="button" class="tile" [class.on]="input.dotted()" [attr.aria-pressed]="input.dotted()" aria-label="Dotted" title="Dotted — ." (click)="input.toggleDot()">
+      <span class="music dot" aria-hidden="true">{{ glyph.dot }}</span>
+    </button>
+    <button type="button" class="tile" [class.on]="input.restMode()" [attr.aria-pressed]="input.restMode()" aria-label="Rest" title="Rest — 0" (click)="input.toggleRest()">
+      <span class="music rest" aria-hidden="true">{{ glyph.rest }}</span>
+    </button>
+    <button type="button" class="tile" [class.on]="input.selectedTied()" [attr.aria-pressed]="input.selectedTied()" [disabled]="!input.selected()" aria-label="Tie" [title]="input.selected() ? 'Tie — +' : 'Tie — select a note first'" (click)="input.tie()">
+      <span class="tie" aria-hidden="true">‿</span>
+    </button>
+  </div>
+  <div class="palette" role="group" aria-label="Accidentals">
+    @for (a of [{ alter: -1, glyph: glyph.flat, name: 'Flat' }, { alter: 0, glyph: glyph.natural, name: 'Natural' }, { alter: 1, glyph: glyph.sharp, name: 'Sharp' }]; track a.alter) {
+      <button type="button" class="tile" [disabled]="!input.selected()" [attr.aria-label]="a.name" [title]="input.selected() ? a.name + ' on the selected note' : a.name + ' — select a note first'" (click)="input.setAccidental($any(a.alter))">
+        <span class="music acc" aria-hidden="true">{{ a.glyph }}</span>
+      </button>
+    }
+  </div>
+  <div class="palette">
+    <button type="button" class="icon" [disabled]="!input.canUndo()" (click)="input.undo()" aria-label="Undo" title="Undo — Ctrl/⌘ Z">↶</button>
+    <button type="button" class="icon" [disabled]="!input.canRedo()" (click)="input.redo()" aria-label="Redo" title="Redo — Ctrl Y / ⇧⌘ Z">↷</button>
+  </div>
+  <button type="button" [disabled]="!input.hasNotes() && !input.attempted().size" (click)="input.clearAll()">Clear</button>
+  <ng-content />
+</div>

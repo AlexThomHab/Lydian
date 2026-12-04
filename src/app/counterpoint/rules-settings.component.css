@@ -1,0 +1,86 @@
+/* (The fields sit in the page's row of settings; the panel takes a line of its own.) */
+.rules-panel {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.rule-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px 20px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+legend {
+  padding: 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 4px 0;
+}
+
+.rule-name {
+  font-size: 0.9rem;
+}
+
+.rule select {
+  min-width: 0;
+  height: 32px;
+  margin-left: auto;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule input[type='number'] {
+  width: 64px;
+  height: 32px;
+  padding: 0 8px;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.zero {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  margin-top: 14px;
+}
+
+.save-row input[type='text'] {
+  height: 38px;
+  width: 220px;
+  padding: 0 10px;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+}

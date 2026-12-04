@@ -1,0 +1,368 @@
+:host {
+  display: block;
+  /* The four categories, in the colours of the original tool. */
+  --fixed-consonance: #4ea1ff;
+  --fixed-dissonance: #ff5e5e;
+  --variable-consonance: #4cbc6b;
+  --variable-dissonance: #b26bff;
+}
+
+.lede {
+  max-width: 68ch;
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+/* The shift: a whole number, in a box the size of the BPM box. */
+input.index {
+  width: 5.5em;
+  height: 38px;
+  padding: 0 8px;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sum {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.pair {
+  margin-top: 24px;
+  padding: 20px 24px 18px;
+}
+
+/* A voice named in its colour, as on the Stretto page. */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--voice);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--voice);
+}
+
+.jv {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+/*
+ * The intervals from the unison to two octaves: 0–7 on the first row, and each compound
+ * interval (8–14) under its simple one, the ninth under the second.
+ */
+.intervals {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cell {
+  --category: var(--line-strong);
+  position: relative;
+  min-height: 128px;
+  border: 2px solid var(--category);
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--category) 14%, transparent) inset;
+  background: var(--paper);
+}
+
+/* The whole cell is a button: click for the interval's details. */
+.cell .pick {
+  display: grid;
+  grid-template-rows: 1.4em auto auto 1.4em;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  white-space: normal;
+}
+
+.cell:hover {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--category) 28%, transparent) inset;
+}
+
+/* The interval whose details are open. */
+.cell.picked {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--category) 28%, transparent) inset, 0 0 0 2px var(--ink);
+}
+
+/* The ninth (or the button to add it) starts the second row, under the second. */
+.intervals > :nth-child(9) {
+  grid-column-start: 2;
+}
+
+.fixedConsonances {
+  --category: var(--fixed-consonance);
+}
+
+.fixedDissonances {
+  --category: var(--fixed-dissonance);
+}
+
+.variableConsonances {
+  --category: var(--variable-consonance);
+}
+
+.variableDissonances {
+  --category: var(--variable-dissonance);
+}
+
+.number {
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.name {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.sign {
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.flags {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 3px;
+}
+
+.flag {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+/* The clicked interval, in words. */
+.detail {
+  min-height: 3em;
+  margin-top: 16px;
+}
+
+.detail h3 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+}
+
+.detail p {
+  max-width: 80ch;
+  margin: 0 0 4px;
+}
+
+.detail .hint {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Which intervals are in each category, as numbers. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 24px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+}
+
+.summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary dt {
+  color: var(--muted);
+}
+
+.summary dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+/* The key: what the fills, borders and signs mean. */
+.key {
+  margin-top: 28px;
+}
+
+.key-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px 40px;
+}
+
+.key-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--step--1);
+}
+
+.key-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.key-list .note {
+  color: var(--muted);
+}
+
+.sample {
+  flex: none;
+  width: 28px;
+  height: 20px;
+  border: 2px solid var(--category);
+  border-radius: 5px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--category) 14%, transparent) inset;
+  background: var(--paper);
+}
+
+.sign-sample {
+  flex: none;
+  min-width: 28px;
+  font-family: var(--serif);
+  font-weight: 700;
+  text-align: center;
+}
+
+.key-list .flag {
+  flex: none;
+  margin: 0 5px;
+}
+
+details {
+  margin-top: 18px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+details p {
+  max-width: 68ch;
+  color: var(--muted);
+}
+
+details a {
+  color: var(--ink);
+}
+
+/* The ghost of the next interval: a dashed box to click, to add it. */
+.add button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 128px;
+  padding: 10px 4px;
+  border: 2px dashed var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--step--1);
+  white-space: normal;
+}
+
+.add button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.add .plus {
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.add .add-name {
+  font-size: 0.75rem;
+}
+
+/* Takes the last added interval away again. */
+.cell .remove {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.cell .remove:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .intervals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .intervals > :nth-child(9) {
+    grid-column-start: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .pair {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+/* One quiet line under the toolbar (kept at its height when empty, so the stave does not jump). */
+.hint {
+  min-height: 1.5em;
+  margin: 10px 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.hint.warning {
+  color: var(--error);
+  font-weight: 600;
+}

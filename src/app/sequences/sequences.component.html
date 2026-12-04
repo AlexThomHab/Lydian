@@ -1,0 +1,264 @@
+<section class="panel" aria-labelledby="chords-heading">
+  <header class="step-head">
+    <h2 id="chords-heading">Write your chords</h2>
+    <div class="actions">
+      <label class="field inline">
+        <span class="field-label">Key</span>
+        <select aria-label="Key" (change)="setKey($any($event.target).value)">
+          @for (k of keys; track k.id) {
+            <option [value]="k.id" [selected]="k.id === pairId()">{{ k.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="field inline">
+        <span class="field-label">BPM</span>
+        <input type="number" class="bpm" aria-label="BPM" min="30" max="240" step="1" [value]="bpm()" (change)="setBpm($any($event.target).value)" />
+      </label>
+      <label class="field inline">
+        <span class="field-label">Scale</span>
+        <select aria-label="Scale" [title]="scale() === 'major' ? 'The major scale' : 'In ' + minorName() + (scale() === 'melodicMinor' ? ', the ascending form' : '')" (change)="setScale($any($event.target).value)">
+          @for (s of scales; track s.id) {
+            <option [value]="s.id" [selected]="s.id === scale()">{{ s.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <app-stave-editor
+    [piece]="blank()"
+    label="Write the chords"
+    [chords]="true"
+    idleHint="Write two chords; a third shows how the pair moves."
+    readyHint="The first two chords are sequenced; a third shows how the pair moves."
+    [activeBar]="player.barFor('chords')"
+    (play)="playChords()"
+  >
+    <button type="button" [disabled]="!input.hasNotes()" (click)="playChords()" title="Play the chords — Space">{{ player.label('chords') }}</button>
+  </app-stave-editor>
+  @if (written(); as w) {
+    <p class="identified" aria-live="polite">
+      @if (w.chords) {
+        @for (c of w.chords; track $index) {
+          <span class="chord-name">{{ chordName(c.chord) }}</span>
+        }
+      } @else {
+        <span class="muted">{{ w.error }}</span>
+      }
+    </p>
+  }
+</section>
+
+<section class="panel quiet" aria-labelledby="move-heading">
+  <h2 id="move-heading">How does the pair move?</h2>
+  <div class="settings">
+    <div class="field">
+      <span class="field-label" id="direction-label">Direction</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="direction-label">
+        <button type="button" role="radio" [class.selected]="displacement().direction === -1" [attr.aria-checked]="displacement().direction === -1" (click)="setDirection(-1)">Descending</button>
+        <button type="button" role="radio" [class.selected]="displacement().direction === 1" [attr.aria-checked]="displacement().direction === 1" (click)="setDirection(1)">Ascending</button>
+      </div>
+    </div>
+    <label class="field">
+      <span class="field-label">Interval</span>
+      <select aria-label="Interval" (change)="setSize($any($event.target).value)">
+        @for (s of sizes; track s.id) {
+          <option [value]="s.id" [selected]="s.id === sizeId()">{{ s.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (sequenceError()) {
+    <p class="notice error" role="alert">{{ sequenceError() }}</p>
+  }
+  @if (sequenceNote()) {
+    <p class="note written-note">{{ sequenceNote() }}</p>
+  }
+  <details class="advanced">
+    <summary>Advanced settings</summary>
+    <div class="settings">
+      <div class="field">
+        <span class="field-label" id="imitation-label">Imitation</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="imitation-label">
+          <button type="button" role="radio" [class.selected]="mode() === 'diatonic'" [attr.aria-checked]="mode() === 'diatonic'" (click)="setMode('diatonic')" title="The same number of scale steps; the quality may change (tonal)">Diatonic</button>
+          <button type="button" role="radio" [class.selected]="mode() === 'chromatic'" [attr.aria-checked]="mode() === 'chromatic'" (click)="setMode('chromatic')" title="The exact same interval (real)">Chromatic</button>
+        </div>
+      </div>
+      <app-rules-settings [(rules)]="rules" />
+      <label class="field">
+        <span class="field-label">Voice 1 begins in octave</span>
+        <select aria-label="Octave" class="narrow" (change)="setRange('anchorOctave', $any($event.target).value)">
+          @for (o of [3, 4, 5]; track o) {
+            <option [value]="o" [selected]="o === range().anchorOctave">{{ o }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Widest A → B</span>
+        <select aria-label="Widest move" (change)="setRange('maxMove', $any($event.target).value)">
+          @for (n of [3, 4, 7, 9]; track n) {
+            <option [value]="n" [selected]="n === range().maxMove">{{ n === 7 ? 'an octave' : n === 9 ? 'a 10th' : n === 4 ? 'a 5th' : 'a 4th' }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Furthest entry</span>
+        <select aria-label="Furthest entry" (change)="setRange('maxEntry', $any($event.target).value)">
+          @for (n of [7, 10]; track n) {
+            <option [value]="n" [selected]="n === range().maxEntry">{{ n === 7 ? 'an octave' : 'an 11th' }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </details>
+  <div class="step-actions">
+    <button type="button" class="primary" (click)="findStrettos()">Find strettos</button>
+  </div>
+</section>
+
+@if (found(); as f) {
+  <section class="panel results" aria-labelledby="results-heading">
+    <header class="step-head">
+      <h2 id="results-heading">Possible strettos</h2>
+      <span class="summary">{{ counts().works }} of {{ counts().total }} work throughout · {{ counts().inVoicing }} in your voicing</span>
+    </header>
+    @if (schemaName(); as name) {
+      <p class="note">Over the {{ name }} sequence.</p>
+    }
+    @if (counts().works && !counts().inVoicing) {
+      <p class="note">None of these lie in your voicing alone: each adds notes to it (fewest first). Revoice the chords to find strettos in your own notes.</p>
+    }
+    @if (foundStale()) {
+      <p class="note stale">Your chords or settings have changed — find the strettos again to update.</p>
+    }
+
+    @if (current(); as c) {
+      <nav class="pager" aria-label="Results">
+        <button type="button" (click)="go(-1)" [disabled]="shown().length < 2">‹ Previous</button>
+        <span class="count">Result {{ position() + 1 }} of {{ shown().length }}</span>
+        <button type="button" (click)="go(1)" [disabled]="shown().length < 2">Next ›</button>
+      </nav>
+
+      <div class="legend" aria-label="This framework">
+        @for (st of statements(); track st.voice) {
+          <span class="voice" [style.--voice]="st.colour">
+            <span class="swatch"></span>
+            Voice {{ st.voice }}: <strong>{{ st.first }}</strong>
+            @if (st.more > 0) {
+              <span class="muted">(then {{ st.more }} more)</span>
+            }
+          </span>
+        }
+      </div>
+      <dl class="facts">
+        <div>
+          <dt>Notes</dt>
+          <dd>
+            @if (c.added) {
+              <span class="voicing-tag added">Adds {{ c.added }} {{ c.added === 1 ? 'note' : 'notes' }} to your voicing</span>
+            } @else {
+              <span class="voicing-tag">In your voicing</span>
+            }
+          </dd>
+        </div>
+        <div><dt>Both move</dt><dd>{{ c.move }}</dd></div>
+        <div><dt>Voice 2 enters</dt><dd>{{ c.entry }}, one chord later</dd></div>
+        @if (c.result.counterpoint.invertible; as inv) {
+          <div><dt>Inverts at</dt><dd>{{ inv.name }}</dd></div>
+        }
+        @if (c.status !== 'works') {
+          <div><dt>Status</dt><dd><span class="status-tag" [class]="c.status">{{ statusLabels[c.status] }}</span></dd></div>
+        }
+      </dl>
+
+      @if (notation(); as n) {
+        <div class="score-frame framework" [appAnchorLines]="lines()">
+          <app-score [piece]="n.piece" [marks]="n.marks" [activeBar]="player.barFor('framework')" />
+        </div>
+      }
+
+      <div class="step-actions">
+        <button type="button" (click)="playFramework()">{{ player.label('framework', '▶ Play framework') }}</button>
+      </div>
+
+      <details class="more-info details">
+        <summary>Details</summary>
+        <dl class="facts">
+          <div><dt>Chord tones</dt><dd>{{ c.members }}</dd></div>
+          <div>
+            <dt>Where they overlap</dt>
+            <dd>
+              @for (v of c.result.counterpoint.verticals; track v.event) {
+                <span class="vertical" [class.bad]="!v.consonant">{{ chordName(f.events[v.event]) }}: {{ intervalName(v.interval) }}</span>
+              }
+            </dd>
+          </div>
+          @if (c.result.counterpoint.invertible; as inv) {
+            <div>
+              <dt>Invertible counterpoint</dt>
+              <dd>
+                A and B swap places between the halves: double counterpoint at {{ inv.name }} (Jv {{ inv.jv }}).
+                <span class="pairs">
+                  @for (p of inv.pairs; track p.first) {
+                    <span class="pair" [class.bad]="!p.usable" [class.perfect]="p.usable && p.perfect">{{ className(p.first) }} ↔ {{ className(p.second) }} {{ p.usable ? '✓' : '✗' }}</span>
+                  }
+                </span>
+                @for (r of inv.restrictions; track r) {
+                  <span class="why">{{ r }}</span>
+                }
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>Why it pairs</dt>
+            <dd>Both voices' A → B are the same interval (b − a = d − c), so one subject fits both.</dd>
+          </div>
+        </dl>
+        <ul class="checks">
+          @if (c.result.compatibility.failure; as fail) {
+            <li class="bad">Harmony: breaks at chord {{ fail.event + 1 }}. {{ fail.message }}</li>
+          } @else {
+            <li class="ok">Harmony: every anchor is a chord tone through all {{ f.events.length }} chords.</li>
+          }
+          @if (c.result.counterpoint.issues.length) {
+            @for (issue of c.result.counterpoint.issues; track $index) {
+              <li class="bad">{{ issue.message }}</li>
+            }
+          } @else {
+            <li class="ok">Anchors: consonant, with no parallels, under these rules.</li>
+          }
+        </ul>
+      </details>
+    } @else {
+      <p class="notice">
+        @if (counts().total) {
+          No frameworks here work throughout — include the others under Filters and other results.
+        } @else {
+          No frameworks fit this sequence — try a wider range or diatonic imitation in Advanced settings.
+        }
+      </p>
+    }
+
+    <details class="more-info filters" [open]="includeInvalid() || !current()">
+      <summary>Filters and other results</summary>
+      <label class="check">
+        <input type="checkbox" [checked]="includeInvalid()" (change)="setIncludeInvalid($any($event.target).checked)" />
+        Include frameworks that clash or break later ({{ counts().total - counts().works }})
+      </label>
+      <div class="settings">
+        @for (field of filterFields; track field.id) {
+          <label class="field">
+            <span class="field-label">{{ field.label }}</span>
+            <select [attr.aria-label]="field.label" (change)="setFilter(field.id, $any($event.target).value)">
+              <option value="" [selected]="!filters()[field.id]">Any</option>
+              @for (o of filterOptions()[field.id]; track o) {
+                <option [value]="o" [selected]="filters()[field.id] === o">{{ o }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+    </details>
+  </section>
+}
+

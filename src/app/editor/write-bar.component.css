@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.write-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.write-toggle.on {
+  background: var(--input);
+  border-color: var(--input);
+  color: #fff;
+}
+
+.palette {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.icon {
+  width: 38px;
+  padding: 0;
+}
+
+/* Notation tiles in Bravura (as on the Ear Training toolbar). */
+.tile {
+  position: relative;
+  width: 30px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.tile.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.music {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 25px;
+  font-family: Bravura, serif;
+  font-size: 22px;
+  line-height: 0;
+  text-align: center;
+}
+
+.music.dot {
+  top: 18px;
+  font-size: 30px;
+}
+
+.music.rest {
+  top: 18px;
+}
+
+.music.acc {
+  top: 20px;
+}
+
+/* The tie: a slur-like arc, drawn as text (Bravura has no lone tie glyph). */
+.tie {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}

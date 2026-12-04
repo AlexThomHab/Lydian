@@ -1,0 +1,80 @@
+<label class="field">
+  <span class="field-label">Counterpoint rules</span>
+  <select (change)="choosePreset($any($event.target).value)">
+    @for (p of presets; track p.id) {
+      <option [value]="p.id" [selected]="presetId() === p.id">{{ p.name }}</option>
+    }
+    @if (saved().length) {
+      <optgroup label="My presets">
+        @for (p of saved(); track p.name) {
+          <option [value]="'saved:' + p.name" [selected]="presetId() === 'saved:' + p.name">{{ p.name }}</option>
+        }
+      </optgroup>
+    }
+    <option value="custom" [selected]="presetId() === 'custom'">Custom</option>
+  </select>
+</label>
+@for (r of independentRules; track r.id) {
+  <!-- (Set apart from the style presets: choosing a preset leaves this as it is.) -->
+  <label class="field" [title]="r.help">
+    <span class="field-label">{{ r.label }}</span>
+    <select (change)="setRule(r, $any($event.target).value)" [attr.aria-describedby]="'help-' + r.id">
+      @for (c of r.choices; track c.value) {
+        <option [value]="c.value" [selected]="ruleValue(r.id) === c.value">{{ c.label }}</option>
+      }
+    </select>
+    <span class="visually-hidden" [id]="'help-' + r.id">{{ r.help }}</span>
+  </label>
+}
+<button type="button" class="rules-toggle" (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-controls="rules-panel">
+  {{ open() ? 'Hide rules' : 'Edit rules' }}
+</button>
+@if (open()) {
+<section class="rules-panel" id="rules-panel" aria-label="Counterpoint rules">
+  <div class="rule-groups">
+    @for (g of ruleGroups; track g.group) {
+      <fieldset>
+        <legend>{{ g.group }}</legend>
+        @for (r of g.rules; track r.id) {
+          <label class="rule" [title]="r.help">
+            <span class="rule-name">{{ r.label }}</span>
+            @if (r.choices) {
+              <select (change)="setRule(r, $any($event.target).value)" [attr.aria-describedby]="'help-' + r.id">
+                @for (c of r.choices; track c.value) {
+                  <option [value]="c.value" [selected]="ruleValue(r.id) === c.value">{{ c.label }}</option>
+                }
+              </select>
+            } @else if (r.number) {
+              <span class="number">
+                <input
+                  type="number"
+                  [min]="r.number.min"
+                  [max]="r.number.max"
+                  [value]="ruleValue(r.id)"
+                  (change)="setRule(r, $any($event.target).value)"
+                  [attr.aria-describedby]="'help-' + r.id"
+                />
+                @if (ruleValue(r.id) === '0') {
+                  <span class="zero">{{ r.number.zero }}</span>
+                }
+              </span>
+            }
+            <span class="visually-hidden" [id]="'help-' + r.id">{{ r.help }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+  </div>
+  <div class="save-row">
+    <label class="field">
+      <span class="field-label">Save these rules as</span>
+      <input type="text" maxlength="40" placeholder="My preset" [value]="presetName()" (input)="presetName.set($any($event.target).value)" (keydown.enter)="savePreset()" />
+    </label>
+    <button type="button" (click)="savePreset()">Save preset</button>
+    @if (presetId().startsWith('saved:')) {
+      <button type="button" class="link" (click)="deletePreset(presetId().slice(6))">Delete “{{ presetId().slice(6) }}”</button>
+    }
+    <span class="status" role="status">{{ message() }}</span>
+  </div>
+</section>
+}

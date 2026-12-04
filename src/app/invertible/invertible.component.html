@@ -1,0 +1,159 @@
+<section class="panel quiet" aria-labelledby="shift-heading">
+  <h2 id="shift-heading">How far is the voice shifted?</h2>
+  <p class="lede">
+    Shift one voice against another by an index, Jv, and see what becomes of each interval, counted from {{ offset() }} (a unison) to
+    {{ 7 + offset() }} (an octave), or further, to {{ 14 + offset() }} (two octaves), with Add interval: which stay consonant, which change,
+    and how a suspension on each must be treated so the counterpoint works both ways.
+  </p>
+  <div class="settings">
+    <div class="field">
+      <span class="field-label" id="voices-label">Voices</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="voices-label">
+        @for (n of [2, 3]; track n) {
+          <button type="button" role="radio" [class.selected]="voices() === n" [attr.aria-checked]="voices() === n" (click)="voices.set($any(n))">{{ n }}</button>
+        }
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label" id="numbering-label">Numbering</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="numbering-label">
+        <button type="button" role="radio" [class.selected]="numbering() === 'taneyev'" [attr.aria-checked]="numbering() === 'taneyev'" (click)="setNumbering('taneyev')" title="Taneyev's: 0 a unison, 7 an octave">Taneyev (0–7)</button>
+        <button type="button" role="radio" [class.selected]="numbering() === 'standard'" [attr.aria-checked]="numbering() === 'standard'" (click)="setNumbering('standard')" title="The usual: 1 a unison, 8 an octave">Standard (1–8)</button>
+      </div>
+    </div>
+    @if (voices() === 2) {
+      <label class="field">
+        <span class="field-label">Jv</span>
+        <input type="number" class="index" step="1" [value]="jv()" (input)="set('jv', $any($event.target).value)" />
+      </label>
+    } @else {
+      <label class="field">
+        <span class="field-label">Jv′ (voices I and II)</span>
+        <input type="number" class="index" step="1" [value]="jvPrime()" (input)="set('jvPrime', $any($event.target).value)" />
+      </label>
+      <label class="field">
+        <span class="field-label">Jv″ (voices II and III)</span>
+        <input type="number" class="index" step="1" [value]="jvDoublePrime()" (input)="set('jvDoublePrime', $any($event.target).value)" />
+      </label>
+      <div class="field">
+        <span class="field-label">JvΣ = Jv′ + Jv″</span>
+        <output class="sum" aria-live="polite">{{ jvSigma() }}</output>
+      </div>
+    }
+  </div>
+</section>
+
+@for (p of pairs(); track p.id) {
+  <section class="panel pair" [attr.aria-labelledby]="'pair-' + p.id">
+    <header class="step-head">
+      <h2 [id]="'pair-' + p.id">
+        @if (voices() === 2) {
+          Two voices
+        } @else {
+          @for (v of p.voices; track v; let last = $last) {
+            <span class="voice" [style.--voice]="colours[v]"><span class="swatch" aria-hidden="true"></span>Voice {{ roman[v] }}</span>
+            @if (!last) {
+              and
+            }
+          }
+        }
+      </h2>
+      <p class="jv">{{ p.jvName }} = {{ p.jv }}</p>
+    </header>
+
+    <ol class="intervals" [attr.aria-label]="'Intervals after the shift, ' + p.jvName + ' = ' + p.jv">
+      @for (c of p.cells; track c.index) {
+        <li class="cell" [class]="c.category" [class.picked]="picked()[p.id] === c.index">
+          <button type="button" class="pick" [attr.aria-label]="c.label" [attr.aria-pressed]="picked()[p.id] === c.index" [attr.aria-controls]="'detail-' + p.id" (click)="pick(p.id, c.index)">
+            <span class="sign upper" [title]="'Upper voice: ' + c.upper.words" aria-hidden="true">{{ c.upper.sign }}</span>
+            <span class="number" aria-hidden="true">{{ c.number }}</span>
+            <span class="name" aria-hidden="true">{{ c.name }}</span>
+            <span class="sign lower" [title]="'Lower voice: ' + c.lower.words" aria-hidden="true">{{ c.lower.sign }}</span>
+          </button>
+          @if (c.index > 7 && c.index === largest()) {
+            <button type="button" class="remove" (click)="removeInterval()" [attr.aria-label]="'Remove the ' + c.name.toLowerCase()" [title]="'Remove the ' + c.name.toLowerCase()">×</button>
+          }
+          @if (c.becomesPerfect || c.becomesFourth) {
+            <span class="flags" aria-hidden="true">
+              @if (c.becomesPerfect) {
+                <span class="flag" title="An imperfect consonance that the shift makes perfect">P</span>
+              }
+              @if (c.becomesFourth) {
+                <span class="flag" title="Becomes a fourth: take care over the lowest voice">4</span>
+              }
+            </span>
+          }
+        </li>
+      }
+      @if (next(); as n) {
+        <li class="add">
+          <button type="button" (click)="addInterval()" [title]="'Add the ' + n.name + ' (' + n.number + ')'">
+            <span class="plus" aria-hidden="true">+</span>
+            <span>Add interval</span>
+            <span class="add-name">{{ n.number }}, {{ n.name }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    <div class="detail" [id]="'detail-' + p.id" aria-live="polite">
+      @if (pickedCell(p); as c) {
+        <h3>{{ c.detail.title }}</h3>
+        @for (line of c.detail.lines; track $index) {
+          <p>{{ line }}</p>
+        }
+      } @else {
+        <p class="hint">Click an interval to see what it becomes.</p>
+      }
+    </div>
+
+    <dl class="summary">
+      @for (s of p.summary; track s.name) {
+        <div>
+          <dt>{{ s.name }}</dt>
+          <dd>{{ s.indexes }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+}
+
+<section class="panel quiet key" aria-labelledby="key-heading">
+  <h2 id="key-heading">Reading the intervals</h2>
+  <div class="key-columns">
+    <ul class="key-list">
+      @for (c of categories; track c.id) {
+        <li>
+          <span class="sample" [class]="c.id" aria-hidden="true"></span>
+          <span><strong>{{ c.name }}</strong>: {{ c.meaning }}</span>
+        </li>
+      }
+    </ul>
+    <ul class="key-list">
+      <li class="note">Above each number: a suspension in the upper voice. Below: in the lower voice.</li>
+      @for (s of signs; track s.sign) {
+        <li>
+          <span class="sign-sample" aria-hidden="true">{{ s.sign }}</span>
+          <span>{{ s.words }}</span>
+        </li>
+      }
+      <li>
+        <span class="flag" aria-hidden="true">P</span>
+        <span>a third or sixth that becomes perfect</span>
+      </li>
+      <li>
+        <span class="flag" aria-hidden="true">4</span>
+        <span>becomes a fourth: take care over the lowest voice</span>
+      </li>
+    </ul>
+  </div>
+  <details>
+    <summary>About this page</summary>
+    <p>
+      It applies Sergei Taneyev's vertical-shifting counterpoint, from his <cite>Convertible Counterpoint in the Strict Style</cite>.
+      With three voices, Jv′ shifts voices I and II, Jv″ voices II and III, and their sum, JvΣ, voices I and III. It is
+      adapted from the Invertible Counterpoint tool, which was inspired by
+      <a href="https://www.youtube.com/watch?v=dBTh9PVJ0Ps&list=PL6Towqbh0pdoozx7YmEkb8EHJI7iCMxwU&index=2" target="_blank" rel="noopener">Jacob Gran's lectures on Taneyev</a>.
+    </p>
+  </details>
+</section>

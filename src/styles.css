@@ -1,0 +1,331 @@
+:root {
+  /*
+   * Lydian: a counterpoint workbench. The chrome is graphite on cool paper, so the only colour on
+   * the page is the voices' (MuseScore's convention): colour always means a voice.
+   */
+  --serif: Academico, 'Century Schoolbook', 'New Century Schoolbook', serif;
+  --sans: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --music: Bravura, serif;
+  --ink: #22272c; /* graphite: text and primary actions */
+  --muted: #5b636c; /* pencil: secondary text */
+  --page: #f6f7f5; /* paper */
+  --panel: #ffffff; /* the sheet notation sits on */
+  --paper: #ffffff;
+  --line: #dde1e4;
+  --line-strong: #c8cdd2; /* ruling */
+  --accent: #22272c;
+  --accent-strong: #3a4148;
+  --notice: #fdf3d8;
+  /* Something to fix (an error, a warning): the one colour that is not a voice. */
+  --error: #a3261b;
+  --voice-1: #1c67d1;
+  --voice-2: #1e8a4c;
+  --voice-3: #c4660f;
+  /* Writing notes: MuseScore's input blue (voice 1's). */
+  --input: var(--voice-1);
+  /* Type scale (ratio 1.25 from 16px). */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.9375rem;
+  color-scheme: light;
+}
+
+@font-face {
+  font-family: Academico;
+  src: url('/fonts/academico.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Academico;
+  src: url('/fonts/academico-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A switch: a checkbox drawn as a sliding switch (<label class="switch"><input type="checkbox" role="switch">…). */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--line-strong);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  transform: translateX(16px);
+}
+
+/* Controls: one look for every button, menu and segmented choice (components adjust sizes only). */
+select,
+button {
+  font: inherit;
+  height: 38px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+select {
+  padding: 0 32px 0 10px;
+  min-width: 120px;
+}
+
+button {
+  padding: 0 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+/* A row of joined choices, the chosen one dark. */
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.segmented button {
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line-strong);
+}
+
+.segmented button.selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/*
+ * Panels hold notation: where music is written or read. Settings and actions (.quiet) sit on the
+ * page itself, so the boxes mark what matters rather than wrapping everything alike.
+ */
+.panel {
+  margin: 20px 0 16px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.panel.quiet {
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+/* A panel's heading, with its settings beside it (wrapping under it on a narrow screen). */
+.step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+}
+
+.step-head h2 {
+  margin: 0;
+}
+
+.step-head .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 28px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A field's name, in sentence case: small and quiet, but read as words rather than a stamp. */
+.field-label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+select.narrow {
+  min-width: 72px;
+}
+
+/* The speed box (crotchets a minute), beside a panel's heading. */
+input.bpm {
+  width: 4.5em;
+  height: 38px;
+  padding: 0 8px;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* A button that reads as a link. */
+button.link {
+  height: auto;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* A line saying what just happened (saved, searching…). */
+.status {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+/* A message in a box: something to know, or (.error) something to fix. */
+.notice {
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--notice);
+}
+
+.notice.error {
+  background: #fbe1dc;
+  color: #7a1d0c;
+}
+
+/* A score drawn on paper within a panel (Stretto, Sequences). */
+.score-frame {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-x: auto;
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}
